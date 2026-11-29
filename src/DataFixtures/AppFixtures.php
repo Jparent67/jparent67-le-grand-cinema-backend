@@ -3,6 +3,7 @@
 namespace App\DataFixtures;
 
 use App\Entity\Film;
+use App\Entity\Seance;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 
@@ -13,27 +14,42 @@ class AppFixtures extends Fixture
         $films = [
             [
                 'title' => 'Inception',
-                'synopsis' => 'Un voleur spécialisé dans l extraction de secrets entre dans les rêves.',
+                'synopsis' => 'Un voleur spécialisé dans l’extraction de secrets entre dans les rêves.',
                 'duration' => 148,
                 'releaseDate' => '2010-07-21',
                 'genre' => 'Science-fiction',
                 'poster' => 'https://image.tmdb.org/t/p/w500/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg',
+                'seances' => [
+                    ['date' => '2026-11-30 14:00:00', 'room' => 'Salle 1'],
+                    ['date' => '2026-11-30 18:00:00', 'room' => 'Salle 2'],
+                    ['date' => '2026-12-01 20:30:00', 'room' => 'Salle 1'],
+                ],
             ],
             [
                 'title' => 'Interstellar',
-                'synopsis' => 'Un groupe d explorateurs voyage au-delà de notre galaxie pour trouver une nouvelle planète habitable.',
+                'synopsis' => 'Un groupe d’explorateurs voyage au-delà de notre galaxie pour trouver une nouvelle planète habitable.',
                 'duration' => 169,
                 'releaseDate' => '2014-11-05',
                 'genre' => 'Science-fiction',
                 'poster' => 'https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg',
+                'seances' => [
+                    ['date' => '2026-11-30 13:30:00', 'room' => 'Salle 3'],
+                    ['date' => '2026-11-30 17:00:00', 'room' => 'Salle 1'],
+                    ['date' => '2026-12-01 20:30:00', 'room' => 'Salle 2'],
+                ],
             ],
             [
-                'title' => 'Le Fabuleux Destin d Amélie Poulain',
-                'synopsis' => 'Amélie décide de changer la vie des personnes qui l entourent.',
+                'title' => 'Le Fabuleux Destin d’Amélie Poulain',
+                'synopsis' => 'Amélie décide de changer la vie des personnes qui l’entourent.',
                 'duration' => 122,
                 'releaseDate' => '2001-04-25',
                 'genre' => 'Comédie romantique',
                 'poster' => 'https://image.tmdb.org/t/p/w500/oTKduWL2tpIKEmkAqF4mFEAWAsv.jpg',
+                'seances' => [
+                    ['date' => '2026-11-30 14:00:00', 'room' => 'Salle 2'],
+                    ['date' => '2026-12-01 16:30:00', 'room' => 'Salle 3'],
+                    ['date' => '2026-12-01 19:00:00', 'room' => 'Salle 1'],
+                ],
             ],
         ];
 
@@ -51,6 +67,18 @@ class AppFixtures extends Fixture
             $film->setIsActive(true);
 
             $manager->persist($film);
+
+            foreach ($filmData['seances'] as $seanceData) {
+                $seance = new Seance();
+
+                $seance->setStartAt(
+                    new \DateTimeImmutable($seanceData['date'])
+                );
+                $seance->setRoom($seanceData['room']);
+                $seance->setFilm($film);
+
+                $manager->persist($seance);
+            }
         }
 
         $manager->flush();

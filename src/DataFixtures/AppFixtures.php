@@ -17,7 +17,7 @@ class AppFixtures extends Fixture
                 'duration' => 148,
                 'releaseDate' => '2010-07-21',
                 'genre' => 'Science-fiction',
-                'poster' => null,
+                'poster' => 'https://image.tmdb.org/t/p/w500/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg',
             ],
             [
                 'title' => 'Interstellar',
@@ -25,7 +25,7 @@ class AppFixtures extends Fixture
                 'duration' => 169,
                 'releaseDate' => '2014-11-05',
                 'genre' => 'Science-fiction',
-                'poster' => null,
+                'poster' => 'https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg',
             ],
             [
                 'title' => 'Le Fabuleux Destin d Amélie Poulain',
@@ -33,7 +33,7 @@ class AppFixtures extends Fixture
                 'duration' => 122,
                 'releaseDate' => '2001-04-25',
                 'genre' => 'Comédie romantique',
-                'poster' => null,
+                'poster' => 'https://image.tmdb.org/t/p/w500/oTKduWL2tpIKEmkAqF4mFEAWAsv.jpg',
             ],
         ];
 

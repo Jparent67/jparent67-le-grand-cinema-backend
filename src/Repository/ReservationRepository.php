@@ -40,4 +40,24 @@ class ReservationRepository extends ServiceEntityRepository
 
         return (int) $quantity;
     }
+
+    /**
+     * Marque comme expirées les réservations temporaires arrivées à échéance.
+     *
+     * @return int Nombre de réservations expirées
+     */
+    public function expireReservations(\DateTimeImmutable $now): int
+    {
+        return $this->createQueryBuilder('r')
+            ->update()
+            ->set('r.status', ':expired')
+            ->where('r.status = :pending')
+            ->andWhere('r.expiresAt IS NOT NULL')
+            ->andWhere('r.expiresAt <= :now')
+            ->setParameter('expired', 'expired')
+            ->setParameter('pending', 'pending')
+            ->setParameter('now', $now)
+            ->getQuery()
+            ->execute();
+    }
 }

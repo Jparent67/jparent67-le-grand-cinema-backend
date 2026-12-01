@@ -3,6 +3,7 @@
 namespace App\DataFixtures;
 
 use App\Entity\Film;
+use App\Entity\Salle;
 use App\Entity\Seance;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
@@ -11,6 +12,26 @@ class AppFixtures extends Fixture
 {
     public function load(ObjectManager $manager): void
     {
+        // Création des salles du cinéma
+        $sallesData = [
+            'Salle 1' => 150,
+            'Salle 2' => 100,
+            'Salle 3' => 80,
+        ];
+
+        $salles = [];
+
+        foreach ($sallesData as $name => $capacity) {
+            $salle = new Salle();
+            $salle->setName($name);
+            $salle->setCapacity($capacity);
+
+            $manager->persist($salle);
+
+            $salles[$name] = $salle;
+        }
+
+        // Catalogue des films et programmation des séances
         $films = [
             [
                 'title' => 'Inception',
@@ -74,8 +95,9 @@ class AppFixtures extends Fixture
                 $seance->setStartAt(
                     new \DateTimeImmutable($seanceData['date'])
                 );
-                $seance->setRoom($seanceData['room']);
+
                 $seance->setFilm($film);
+                $seance->setSalle($salles[$seanceData['room']]);
 
                 $manager->persist($seance);
             }

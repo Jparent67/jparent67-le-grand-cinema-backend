@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Repository\FilmRepository;
 use App\Repository\SeanceRepository;
+use App\Service\DisponibiliteService;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -19,8 +20,8 @@ class SeanceController extends AbstractController
     )]
     #[OA\Get(
         path: '/api/films/{id}/seances',
-        summary: 'Consulter les séances d’un film',
-        description: 'Retourne les séances d’un film actif, classées par date et heure.',
+        summary: 'Consulter les séances et leurs disponibilités',
+        description: 'Retourne les séances d’un film actif avec les places disponibles.',
         tags: ['Séances'],
         parameters: [
             new OA\Parameter(
@@ -43,7 +44,10 @@ class SeanceController extends AbstractController
                             new OA\Property(property: 'id', type: 'integer'),
                             new OA\Property(property: 'startAt', type: 'string', format: 'date-time'),
                             new OA\Property(property: 'room', type: 'string'),
-                            new OA\Property(property: 'filmId', type: 'integer')
+                            new OA\Property(property: 'filmId', type: 'integer'),
+                            new OA\Property(property: 'capacity', type: 'integer'),
+                            new OA\Property(property: 'reserved', type: 'integer'),
+                            new OA\Property(property: 'available', type: 'integer')
                         ]
                     )
                 )
@@ -57,7 +61,8 @@ class SeanceController extends AbstractController
     public function index(
         int $id,
         FilmRepository $filmRepository,
-        SeanceRepository $seanceRepository
+        SeanceRepository $seanceRepository,
+        DisponibiliteService $disponibiliteService
     ): JsonResponse {
         $film = $filmRepository->find($id);
 
@@ -84,11 +89,18 @@ class SeanceController extends AbstractController
                 new \DateTimeZone('Europe/Paris')
             );
 
+            $capacity = $seance->getSalle()->getCapacity();
+            $available = $disponibiliteService->getPlacesDisponibles($seance);
+            $reserved = $capacity - $available;
+
             $data[] = [
                 'id' => $seance->getId(),
                 'startAt' => $localDate->format(DATE_ATOM),
-                'room' => $seance->getRoom(),
+                'room' => $seance->getSalle()->getName(),
                 'filmId' => $film->getId(),
+                'capacity' => $capacity,
+                'reserved' => $reserved,
+                'available' => $available,
             ];
         }
 
